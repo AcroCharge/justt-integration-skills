@@ -1,0 +1,16 @@
+{
+  "name": "justt",
+  "owner": {
+    "name": "Justt",
+    "url": "https://justt.ai"
+  },
+  "description": "Official Justt plugins for Claude Code",
+  "plugins": [
+    {
+      "name": "justt-integration",
+      "source": "./plugins/justt-integration",
+      "description": "Integrate your system with Justt: send chargeback enrichment data and receive webhooks",
+      "homepage": "https://developers.justt.ai"
+    }
+  ]
+}

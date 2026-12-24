@@ -1,0 +1,23 @@
+{
+  "name": "justt-integration",
+  "version": "0.1.0",
+  "description": "Integrate your system with Justt: send chargeback enrichment data and receive webhooks",
+  "author": {
+    "name": "Justt",
+    "url": "https://justt.ai"
+  },
+  "homepage": "https://developers.justt.ai",
+  "repository": "https://github.com/AcroCharge/justt-integration-skills",
+  "license": "MIT",
+  "keywords": [
+    "justt",
+    "chargebacks",
+    "disputes",
+    "webhooks"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://developers.justt.ai",
+  "supportUrl": "https://developers.justt.ai/docs/contact-us",
+  "privacyPolicyUrl": "https://justt.ai/privacy-policy/",
+  "termsOfServiceUrl": "https://justt.ai/terms-of-use/"
+}

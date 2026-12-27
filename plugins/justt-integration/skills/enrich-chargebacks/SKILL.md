@@ -13,7 +13,7 @@ This skill describes Justt's side: the API and its rules. It does not prescribe 
 
 1. **The data points export.** The body fields are different for every merchant, so there is no public list. The user downloads theirs from https://app.justt.ai/datapoints-list, one export per merchant:
    - **Export List → JSON**, when the page offers it. This is the best input.
-   - **Download CSV**, when that is the only button.
+   - **CSV** as well, or **Download CSV** when that is the only button. It adds the description and impact of each field.
 
    Without an export, stop and ask for it. Never guess field names.
 2. **An API key**, created in the Hub under Developer → API Integration. Use a sandbox account's key for development. The user puts it in their own secret storage; do not ask them to paste it in the chat.
@@ -34,7 +34,9 @@ This skill describes Justt's side: the API and its rules. It does not prescribe 
 
 ## Map the fields
 
-Find a source in the merchant's system for each field, then show the user the mapping before relying on it:
+If the user already has a verified mapping, use it. If the data is spread over several systems, or it is not clear where it lives, use the `find-enrichment-data` skill first: it explores the sources and works out the joins.
+
+Otherwise find a source in the merchant's system for each field, then show the user the mapping before relying on it:
 
 | Justt field | Source in their system | Conversion | Status |
 | --- | --- | --- | --- |

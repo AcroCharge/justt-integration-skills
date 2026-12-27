@@ -4,7 +4,7 @@ Official [Claude Code](https://code.claude.com) plugins for integrating your sys
 
 | Plugin | What it does |
 | --- | --- |
-| [justt-integration](plugins/justt-integration/README.md) | Send chargeback enrichment data to Justt and receive Justt webhooks |
+| [justt-integration](plugins/justt-integration/README.md) | Find the data Justt needs in your systems, send it to Justt and receive Justt webhooks |
 
 ## Install
 

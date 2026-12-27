@@ -9,7 +9,7 @@
     {
       "name": "justt-integration",
       "source": "./plugins/justt-integration",
-      "description": "Integrate your system with Justt: send chargeback enrichment data and receive webhooks",
+      "description": "Integrate your system with Justt: find the data it needs in your systems, send it as chargeback enrichment and receive webhooks",
       "homepage": "https://developers.justt.ai"
     }
   ]

@@ -1,11 +1,11 @@
 ---
-name: find-enrichment-data
-description: Find where the data Justt asks for lives in the merchant's own systems and how to join it to a chargeback. Explores the databases, warehouses (Snowflake, BigQuery and others), CRMs, support desks and internal services the user can reach, then produces a verified field-by-field mapping. Use when the user has a Justt data points list or export and asks where the data comes from, how to map or stitch it, which systems hold it, or why fields are missing from enrichment.
+name: find-justt-enrichment-data
+description: Find where the data Justt asks for lives in the merchant's own systems and how to join it to a chargeback. Explores the databases, warehouses (Snowflake, BigQuery and others), CRMs, support desks and internal services the user can reach, then produces a verified field-by-field mapping. Use when the user asks where the data comes from, how to map or stitch it, which systems hold it, or why fields are missing from enrichment.
 ---
 
 # Find the data for Justt enrichment
 
-Input: the merchant's list of Justt data points. Output: a mapping that says, for each data point, where it comes from, how to get from a chargeback to it, and what conversion it needs. The `enrich-chargebacks` skill then sends the data.
+Input: the merchant's list of Justt data points. Output: a mapping that says, for each data point, where it comes from, how to get from a chargeback to it, and what conversion it needs. The `enrich-justt-chargebacks` skill then sends the data.
 
 Every merchant's systems are different. Discover what they have; do not assume a database, a schema or a tool. The names in this skill are examples of what to look for.
 
@@ -19,12 +19,14 @@ Every merchant's systems are different. Discover what they have; do not assume a
 
 ## 1. Read the list
 
-Ask for both exports from https://app.justt.ai/datapoints-list when the page offers them, because each has something the other lacks:
+With a Justt API key, read the list from `GET https://api.justt.ai/v1/data-points`. It has the name, field name, description, type, example and nesting of every data point. The `enrich-justt-chargebacks` skill explains the request and the response.
+
+Without a key, ask for both exports from https://app.justt.ai/datapoints-list, because each has something the other lacks:
 
 - **CSV** has the name, `API Name`, description and impact. Use it to understand what a field means.
 - **JSON** has the exact nesting and example values. Use it for the shape.
 
-Group the data points by the thing they describe, such as customer, order, item, delivery, usage, subscription, booking, refund or support conversation. Search for sources per group: one join usually answers many fields. Start with high-impact groups.
+Group the data points by the thing they describe, such as customer, order, item, delivery, usage, subscription, booking, refund or support conversation. Search for sources per group: one join usually answers many fields. If you have the CSV, start with the high-impact groups.
 
 If a name is ambiguous and there is no description, ask. Do not map on the name alone.
 
@@ -88,7 +90,7 @@ When several sources have the field, prefer the system that creates it over copi
 
 ## 5. Prove it on real chargebacks
 
-For a few chargebacks from the sample, assemble the full body from the real sources, following the shape of the JSON export. Do not send it. Include a case with missing data and one with several rows.
+For a few chargebacks from the sample, assemble the full body from the real sources, following the nesting in the list of data points. Do not send it. Include a case with missing data and one with several rows.
 
 Show the user the result with personal values masked and ask someone who knows the data to compare it with what they see in their own systems. Correct the mapping and repeat until it is right.
 
@@ -107,11 +109,11 @@ Save it where the user wants it, without personal data. It should contain:
   | `customerLoyaltyMember` | CRM | unknown | not checked | unconfirmed |
 
   Status is **verified** (checked against real records), **unconfirmed** or **no source**.
-- **Gaps**: high-impact fields with no source or poor coverage, and what would close them, such as starting to store the value. Data that is not recorded today cannot be recovered for past orders.
+- **Gaps**: important fields with no source or poor coverage, and what would close them, such as starting to store the value. Data that is not recorded today cannot be recovered for past orders.
 - **Timing**: fields that become available later, such as a delivery date, and need a second update.
 
 ## 7. Move to the integration
 
 The access used to explore is usually not the access the integration should use. A person's own login or an MCP connection works in this session only. For each source, ask how their production code should reach it and whether it answers in time: the data has to arrive before the chargeback's `dueDate`, and earlier is better.
 
-Then continue with the `enrich-chargebacks` skill, using this mapping.
+Then continue with the `enrich-justt-chargebacks` skill, using this mapping.

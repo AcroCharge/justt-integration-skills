@@ -1,6 +1,6 @@
 ---
-name: enrich-chargebacks
-description: Send chargeback enrichment data to Justt through its REST API (PATCH /chargebacks/{id}). Use when the user wants to integrate with Justt, enrich chargebacks or disputes, map a Justt Hub data points export (JSON or CSV) to their own data, list chargebacks waiting for data, or fix errors from api.justt.ai.
+name: enrich-justt-chargebacks
+description: Send chargeback enrichment data to Justt through its REST API (PATCH /chargebacks/{id}). Use when the user wants to integrate with Justt, enrich chargebacks or disputes, get the list of data points Justt asks for, map it to their own data, list chargebacks waiting for data, or fix errors from api.justt.ai.
 ---
 
 # Enrich Justt chargebacks
@@ -11,37 +11,72 @@ This skill describes Justt's side: the API and its rules. It does not prescribe 
 
 ## What you need from the user
 
-1. **The data points export.** The body fields are different for every merchant, so there is no public list. The user downloads theirs from https://app.justt.ai/datapoints-list, one export per merchant:
-   - **Export List → JSON**, when the page offers it. This is the best input.
-   - **CSV** as well, or **Download CSV** when that is the only button. It adds the description and impact of each field.
-
-   Without an export, stop and ask for it. Never guess field names.
-2. **An API key**, created in the Hub under Developer → API Integration. Use a sandbox account's key for development. The user puts it in their own secret storage; do not ask them to paste it in the chat.
+1. **An API key**, created in the Hub under Developer → API Integration. Use a sandbox account's key for development. The user puts it in their own secret storage; do not ask them to paste it in the chat.
+2. **The merchant's UUID**, only when the key covers more than one merchant. It goes in the `reference-account-id` header.
 3. **How a chargeback maps to their records.** See [Match the chargeback](#match-the-chargeback).
 
-## Read the export
+## Get the data points
 
-**JSON** is an array with one object. That object, without the array around it, has the shape of the PATCH body:
+The body fields are different for every merchant, so there is no public list. Never guess field names. Read the merchant's list from the API:
 
-```json
-[{ "customerName": "John Doe", "transactionOrderItems": [{ "transactionOrderItemsProductName": "Laptop" }] }]
+```bash
+curl -sS https://api.justt.ai/v1/data-points -H "Authorization: Bearer $JUSTT_API_KEY"
 ```
 
-- Keys are the exact API field names. Keep their spelling and nesting.
-- Values are examples. They show the type and must never be sent as real data.
+Read the key from the user's secret storage or an environment variable, and do not print it. Add `reference-account-id` when the key covers more than one merchant, and get one list per merchant.
 
-**CSV** has one row per data point. The field name is in the `API Name` column. Some CSVs have no example or type column, and none show which fields belong inside an array. If a type or the nesting is unclear, ask the user to check with their Justt contact.
+```json
+{
+  "data": [
+    {
+      "name": "Product Name",
+      "apiFieldName": "transactionOrderItemsProductName",
+      "description": "The name of the purchased product",
+      "type": "string",
+      "isArray": false,
+      "example": "Laptop",
+      "parentArray": "transactionOrderItems"
+    }
+  ]
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `apiFieldName` | The exact field name in the PATCH body. Keep the spelling. |
+| `type` | `string`, `number`, `boolean`, `date` or `object` |
+| `isArray` | `true` when the field takes a list of values, such as `["C4", "C5"]` |
+| `parentArray` | The array of objects the field goes inside. A dot separates an array inside another array, outermost first. Missing for a top-level field. |
+| `enum` | The only accepted values. Missing when any value of the type is accepted. |
+| `example` | Shows the format. Never send it as real data. |
+
+The example above is sent as:
+
+```json
+{ "transactionOrderItems": [{ "transactionOrderItemsProductName": "Wireless Headphones" }] }
+```
+
+The first request for a new merchant can take up to a minute. On a 503, wait and ask again. An empty list means Justt asks for no data points now: tell the user and do not invent fields.
+
+The list can change. Read it while building the integration, not on every chargeback, and read it again when a field is rejected as unknown.
+
+### Without API access
+
+If there is no key yet, or the request keeps failing, ask the user to export the list from https://app.justt.ai/datapoints-list, one export per merchant:
+
+- **JSON** is an array with one object. That object, without the array around it, has the shape of the PATCH body: the keys are the exact field names and the values are examples.
+- **CSV** has one row per data point, with the description and impact. The field name is in the `API Name` column. It does not show which fields belong inside an array.
 
 ## Map the fields
 
-If the user already has a verified mapping, use it. If the data is spread over several systems, or it is not clear where it lives, use the `find-enrichment-data` skill first: it explores the sources and works out the joins.
+If the user already has a verified mapping, use it. If the data is spread over several systems, or it is not clear where it lives, use the `find-justt-enrichment-data` skill first: it explores the sources and works out the joins.
 
 Otherwise find a source in the merchant's system for each field, then show the user the mapping before relying on it:
 
 | Justt field | Source in their system | Conversion | Status |
 | --- | --- | --- | --- |
 
-Mark each field as mapped, uncertain or no source. Ask about the uncertain ones. Leave out fields with no source: partial data is accepted, and a wrong value damages the evidence. If the export shows impact, start with the high-impact fields.
+Mark each field as mapped, uncertain or no source. Ask about the uncertain ones. Leave out fields with no source: partial data is accepted, and a wrong value damages the evidence. If the user has the CSV export, it shows the impact of each field: start with the high-impact ones.
 
 ## API contract
 
@@ -55,7 +90,7 @@ Base URL: `https://api.justt.ai/v1`. Sandbox and production share it; the API ke
 
 ### Find chargebacks that need data
 
-Either receive the `chargeback.created` webhook (see the `receive-webhooks` skill) or poll:
+Either receive the `chargeback.created` webhook (see the `receive-justt-webhooks` skill) or poll:
 
 ```
 GET /chargebacks?status=waiting_for_data&page=1&limit=100
@@ -106,7 +141,7 @@ The body has `message`, `errorId` and, for rejected fields, `errors: [{ field, e
 
 | Response | What to do |
 | --- | --- |
-| 400 `UNFAMILIAR_DATAPOINTS` | The field name is wrong. Compare it with a fresh export. |
+| 400 `UNFAMILIAR_DATAPOINTS` | The field name is wrong. Compare it with a fresh `GET /data-points`. |
 | 400 `INVALID_FORMAT`, `INVALID_DATE_FORMAT` | Fix the type or date. |
 | `PROTECTED_DATAPOINT` | The merchant needs permission for this field. Contact Justt. |
 | 401 | Check the key and `reference-account-id`. The message says which. |

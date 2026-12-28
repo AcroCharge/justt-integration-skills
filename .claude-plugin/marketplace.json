@@ -4,7 +4,7 @@
     "name": "Justt",
     "url": "https://justt.ai"
   },
-  "description": "Official Justt plugins for Claude Code",
+  "description": "Official Justt plugins for AI coding agents",
   "plugins": [
     {
       "name": "justt-integration",

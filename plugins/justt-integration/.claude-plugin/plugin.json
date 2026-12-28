@@ -1,6 +1,6 @@
 {
   "name": "justt-integration",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Integrate your system with Justt: find the data it needs in your systems, send it as chargeback enrichment and receive webhooks",
   "author": {
     "name": "Justt",

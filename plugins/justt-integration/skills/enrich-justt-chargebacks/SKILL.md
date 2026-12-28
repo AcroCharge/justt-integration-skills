@@ -1,5 +1,5 @@
 ---
-name: enrich-chargebacks
+name: enrich-justt-chargebacks
 description: Send chargeback enrichment data to Justt through its REST API (PATCH /chargebacks/{id}). Use when the user wants to integrate with Justt, enrich chargebacks or disputes, get the list of data points Justt asks for, map it to their own data, list chargebacks waiting for data, or fix errors from api.justt.ai.
 ---
 
@@ -69,7 +69,7 @@ If there is no key yet, or the request keeps failing, ask the user to export the
 
 ## Map the fields
 
-If the user already has a verified mapping, use it. If the data is spread over several systems, or it is not clear where it lives, use the `find-enrichment-data` skill first: it explores the sources and works out the joins.
+If the user already has a verified mapping, use it. If the data is spread over several systems, or it is not clear where it lives, use the `find-justt-enrichment-data` skill first: it explores the sources and works out the joins.
 
 Otherwise find a source in the merchant's system for each field, then show the user the mapping before relying on it:
 
@@ -90,7 +90,7 @@ Base URL: `https://api.justt.ai/v1`. Sandbox and production share it; the API ke
 
 ### Find chargebacks that need data
 
-Either receive the `chargeback.created` webhook (see the `receive-webhooks` skill) or poll:
+Either receive the `chargeback.created` webhook (see the `receive-justt-webhooks` skill) or poll:
 
 ```
 GET /chargebacks?status=waiting_for_data&page=1&limit=100

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "justt-integration",
+  "version": "0.3.0",
+  "description": "Integrate your system with Justt: find the data it needs in your systems, send it as chargeback enrichment and receive webhooks",
+  "author": {
+    "name": "Justt",
+    "url": "https://justt.ai"
+  },
+  "homepage": "https://developers.justt.ai",
+  "repository": "https://github.com/AcroCharge/justt-integration-skills",
+  "license": "MIT",
+  "keywords": [
+    "justt",
+    "chargebacks",
+    "disputes",
+    "webhooks"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Justt integration",
+        "shortDescription": "Send chargeback enrichment data to Justt and receive its webhooks",
+        "developerName": "Justt",
+        "websiteURL": "https://developers.justt.ai",
+        "privacyPolicyURL": "https://justt.ai/privacy-policy/",
+        "termsOfServiceURL": "https://justt.ai/terms-of-use/",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
+}

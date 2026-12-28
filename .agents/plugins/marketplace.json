@@ -1,0 +1,20 @@
+{
+  "name": "justt",
+  "interface": {
+    "displayName": "Justt"
+  },
+  "plugins": [
+    {
+      "name": "justt-integration",
+      "source": {
+        "source": "local",
+        "path": "./plugins/justt-integration"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

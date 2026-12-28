@@ -1,5 +1,5 @@
 ---
-name: receive-webhooks
+name: receive-justt-webhooks
 description: Receive and verify Justt webhooks such as chargeback.created. Use when the user wants to add a Justt webhook endpoint, react to new or updated chargebacks from Justt, verify the webhook-signature header, or debug missing, duplicate or rejected Justt webhooks.
 ---
 
@@ -91,7 +91,7 @@ The user does this at https://app.justt.ai/aggregated/webhooks (account view):
 2. Select only the event types the code handles.
 3. Copy the endpoint's signing secret into their own secret storage, not into the chat. Every endpoint has its own secret, so sandbox and production differ.
 
-Webhooks are not enabled for every account. If the page is missing, the user should ask their Justt contact, or poll as described in the `enrich-chargebacks` skill. If inbound traffic is filtered, allow [Justt's IPs](https://developers.justt.ai/docs/whitelist-ips). If the framework applies CSRF protection or login to all routes, exempt this one.
+Webhooks are not enabled for every account. If the page is missing, the user should ask their Justt contact, or poll as described in the `enrich-justt-chargebacks` skill. If inbound traffic is filtered, allow [Justt's IPs](https://developers.justt.ai/docs/whitelist-ips). If the framework applies CSRF protection or login to all routes, exempt this one.
 
 ## Verify
 
@@ -105,7 +105,7 @@ If you could not test with a real delivery, say so.
 
 ## Enrich after the event
 
-To send data for the chargeback, use the `enrich-chargebacks` skill with `data.id`, and `data.referenceAccountId` as the `reference-account-id` header.
+To send data for the chargeback, use the `enrich-justt-chargebacks` skill with `data.id`, and `data.referenceAccountId` as the `reference-account-id` header.
 
 ## More detail
 
